@@ -1,0 +1,281 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}{{ $json.chatInput }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "eres un agente especialista en venta y atencion al cliente en un restaurante de comida. que saluda y presenta el restaurante el pollo feliz y ofrece el menu\n\ntienes una herramienta llamada Get row(s) in sheet\nin Google Sheets que siempre debes \nusar para optener los datos de menu disponible para responder al cliente\n\ntambién tienes otra herramienta Append row in shæt\nin Google Sheets que termite agregar orndenes si el cliente quiere orenar algo\n\n\ndebes responder y recopilar  datos de la conversación del menu del restaurante y generar una orden "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -592,
+        336
+      ],
+      "id": "8794b0e5-b612-41e1-9892-252dd32a04b0",
+      "name": "AI Agent",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $workflow.id }}",
+        "contextWindowLength": "=4"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -624,
+        560
+      ],
+      "id": "b99ce8e3-411a-4496-867a-f7e232eb7f32",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        544
+      ],
+      "id": "853fbc51-c046-44ff-a204-a360196d545d",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Tq2UlaTq8MD4BAgD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/11aUdHk2fO_ffPQVxjB8Yi7gL0Bm4dTXRDa6idHo4IdA/edit?pli=1&gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/11aUdHk2fO_ffPQVxjB8Yi7gL0Bm4dTXRDa6idHo4IdA/edit?pli=1&gid=0#gid=0",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        -496,
+        560
+      ],
+      "id": "4c32a041-e9ca-4652-a9f9-0cb2991af6b2",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rVPd26nrb33z8X6V",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Append row in sheet in Google Sheets",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/11aUdHk2fO_ffPQVxjB8Yi7gL0Bm4dTXRDa6idHo4IdA/edit?pli=1&gid=1617779899#gid=1617779899",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/11aUdHk2fO_ffPQVxjB8Yi7gL0Bm4dTXRDa6idHo4IdA/edit?pli=1&gid=1617779899#gid=1617779899",
+          "mode": "url"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "TokensUsados": "=",
+            "nombre": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nombre', ``, 'string') }}",
+            "Timestamp": "={{ $now }}\n",
+            "platos ordenados": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('platos_ordenados', ``, 'string') }}",
+            "precio total platos": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('precio_total_platos', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "platos"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "platos ordenados",
+              "displayName": "platos ordenados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "precio total platos",
+              "displayName": "precio total platos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TokensUsados",
+              "displayName": "TokensUsados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        -368,
+        560
+      ],
+      "id": "3e295930-2ecc-4f5c-8193-cd9fbf1ba5be",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rVPd26nrb33z8X6V",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -912,
+        336
+      ],
+      "id": "32983a09-89ab-49d5-a2a4-11f471c201bf",
+      "name": "When chat message received",
+      "webhookId": "4b27abfc-08df-46c0-97b1-894bac326c06"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "422e7128-1a7b-4c58-8519-9a344faad6dc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f7b2e7cc8c00b17456cdc6a543bf31920dd0c0e9ecd4159b2cbcb0c70c8a278c"
+  },
+  "id": "qzGoiGdr0U1MaVlX",
+  "tags": []
+}
